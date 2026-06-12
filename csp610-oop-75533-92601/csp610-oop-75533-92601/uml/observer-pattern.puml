@@ -1,0 +1,57 @@
+@startuml
+title Observer Pattern - Library Event Bus
+
+class LibraryEventBus {
+    -listeners: CopyOnWriteArrayList<LibraryEventListener>
+    +subscribe(listener)
+    +unsubscribe(listener)
+    +publish(event)
+    +listenerCount()
+}
+
+interface LibraryEventListener {
+    +onEvent(event)
+}
+
+record LibraryEvent {
+    type: EventType
+    payload: Object
+    occurredAt: Instant
+}
+
+enum EventType {
+    BOOK_BORROWED
+    BOOK_RETURNED
+    RESERVATION_CREATED
+    RESERVATION_EXPIRED
+    FINE_IMPOSED
+    FINE_PAID
+    MEMBER_REGISTERED
+    MEMBER_SUSPENDED
+}
+
+class AuditLogListener {
+    -auditTrail: List<LibraryEvent>
+    +onEvent(event)
+    +getAuditTrail()
+}
+
+class OverdueFineListener {
+    +onEvent(event)
+}
+
+class MemberNotificationListener {
+    -notificationService: NotificationService
+    +onEvent(event)
+}
+
+LibraryEventBus o-- LibraryEventListener : stores listeners
+LibraryEventBus ..> LibraryEvent : publishes
+
+LibraryEventListener <|.. AuditLogListener
+LibraryEventListener <|.. OverdueFineListener
+LibraryEventListener <|.. MemberNotificationListener
+
+LibraryEvent --> EventType
+
+@enduml

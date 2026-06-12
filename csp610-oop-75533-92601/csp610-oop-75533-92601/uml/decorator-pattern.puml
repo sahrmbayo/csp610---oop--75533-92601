@@ -1,0 +1,40 @@
+@startuml
+title Decorator Pattern - Notification Service
+
+interface NotificationService {
+    +send(recipient, message)
+}
+
+class EmailNotificationService {
+    +send(recipient, message)
+}
+
+abstract class NotificationDecorator {
+    -wrapped: NotificationService
+    +send(recipient, message)
+}
+
+class LoggingDecorator {
+    +send(recipient, message)
+}
+
+class RetryDecorator {
+    -maxAttempts: int
+    +send(recipient, message)
+}
+
+class RateLimitingDecorator {
+    -maxPerMinute: int
+    -sentHistory: Map
+    +send(recipient, message)
+}
+
+NotificationService <|.. EmailNotificationService
+NotificationService <|.. NotificationDecorator
+NotificationDecorator <|-- LoggingDecorator
+NotificationDecorator <|-- RetryDecorator
+NotificationDecorator <|-- RateLimitingDecorator
+
+NotificationDecorator o-- NotificationService : wraps
+
+@enduml

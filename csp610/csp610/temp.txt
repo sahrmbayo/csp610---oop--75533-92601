@@ -1,0 +1,35 @@
+1:﻿// task2/src/main/java/smartlib/patterns/structural/RetryDecorator.java
+2:package smartlib.patterns.structural;
+4:import smartlib.domain.Notifiable;
+6:public class RetryDecorator extends NotificationDecorator {
+8:    private final int  maxAttempts;
+9:    private final long initialDelayMs;
+11:    public RetryDecorator(NotificationService wrapped, int maxAttempts) {
+12:        this(wrapped, maxAttempts, 100L);
+13:    }
+14:    public RetryDecorator(NotificationService wrapped,
+15:                          int maxAttempts,
+16:                          long initialDelayMs) {
+17:        super(wrapped);
+18:        if (maxAttempts < 1)
+19:            throw new IllegalArgumentException(
+20:                    "maxAttempts must be ≥ 1, got: " + maxAttempts);
+21:        this.maxAttempts    = maxAttempts;
+22:        this.initialDelayMs = initialDelayMs;
+23:    }
+25:    @Override
+26:    public void send(Notifiable recipient, String message) {
+27:        RuntimeException lastException = null;
+28:        long delay = initialDelayMs;
+30:        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+31:            try {
+32:                wrapped.send(recipient, message);
+33:                return;                     // success — exit immediately
+34:            } catch (RuntimeException ex) {
+35:                lastException = ex;
+36:                System.err.printf(
+37:                        "[RETRY] Attempt %d/%d failed for %s → %s%n",
+38:                        attempt, maxAttempts,
+39:                        recipient.getContactAddress(),
+40:                        ex.getMessage());
+42:                if (attempt < maxAt**

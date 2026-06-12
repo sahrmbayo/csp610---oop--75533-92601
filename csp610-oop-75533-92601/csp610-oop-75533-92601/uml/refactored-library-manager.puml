@@ -1,0 +1,63 @@
+@startuml
+title SOLID Refactor - RefactoredLibraryManager
+
+class RefactoredLibraryManager {
+    -loanRepository: LoanRecordRepository
+    -fineCalculator: FineCalculator
+    -notificationSender: NotificationSender
+    -reportGenerator: ReportGenerator
+    +returnBook(loanID): Loan
+    +generateReport(loans): String
+}
+
+interface FineCalculator {
+    +calculateFine(loan): double
+}
+
+class DefaultFineCalculator {
+    +calculateFine(loan): double
+}
+
+interface LoanRecordRepository {
+    +findById(loanID): Optional<Loan>
+    +save(loan): void
+}
+
+class InMemoryLoanRecordRepository {
+    -loans: Map<String, Loan>
+    +findById(loanID): Optional<Loan>
+    +save(loan): void
+}
+
+interface NotificationSender {
+    +send(member, message): void
+}
+
+class EmailNotificationSender {
+    +send(member, message): void
+}
+
+interface ReportGenerator {
+    +generate(loans): String
+}
+
+class CsvReportGenerator {
+    +generate(loans): String
+}
+
+class ConsoleReportGenerator {
+    +generate(loans): String
+}
+
+RefactoredLibraryManager --> FineCalculator
+RefactoredLibraryManager --> LoanRecordRepository
+RefactoredLibraryManager --> NotificationSender
+RefactoredLibraryManager --> ReportGenerator
+
+FineCalculator <|.. DefaultFineCalculator
+LoanRecordRepository <|.. InMemoryLoanRecordRepository
+NotificationSender <|.. EmailNotificationSender
+ReportGenerator <|.. CsvReportGenerator
+ReportGenerator <|.. ConsoleReportGenerator
+
+@enduml

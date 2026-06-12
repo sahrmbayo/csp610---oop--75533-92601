@@ -1,0 +1,52 @@
+@startuml
+title Builder Pattern - LoanBuilder
+
+class LoanBuilder {
+    -member: Member
+    -book: Book
+    -notes: String
+    -renewalCount: int
+    -referenceCode: String
+    +LoanBuilder(member, book)
+    +notes(notes): LoanBuilder
+    +renewalCount(count): LoanBuilder
+    +referenceCode(code): LoanBuilder
+    +build(): Loan
+}
+
+class Loan {
+    -loanID: String
+    -book: Book
+    -member: Member
+    -loanDate: LocalDate
+    -dueDate: LocalDate
+    -returnDate: LocalDate
+    -status: LoanStatus
+    -notes: String
+    -renewalCount: int
+    -referenceCode: String
+}
+
+class Member {
+    -memberID: String
+    -name: String
+    -email: String
+    -phone: String
+    -membershipType: MembershipType
+}
+
+class Book {
+    -isbn: String
+    -title: String
+    -author: String
+    -genre: String
+    -availableCopies: int
+}
+
+LoanBuilder --> Loan : builds
+LoanBuilder --> Member : uses
+LoanBuilder --> Book : uses
+Loan --> Member
+Loan --> Book
+
+@enduml
